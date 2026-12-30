@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Descargador MP3 y MP4 (YouTube, Instagram, TikTok, Facebook) | Utilidades ThalmorCoding</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "ui-sans-serif", "system-ui", "sans-serif"],
+            },
+            colors: {
+              brand: {
+                50: "#eef7ff",
+                400: "#38bdf8",
+                500: "#0ea5e9",
+                600: "#0284c7",
+                700: "#0369a1",
+              },
+            },
+            boxShadow: {
+              glow: "0 0 0 1px rgba(56,189,248,0.25), 0 12px 40px rgba(2,132,199,0.2)",
+            },
+          },
+        },
+      };
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="min-h-screen bg-slate-950 text-slate-100 antialiased selection:bg-brand-500/30">
+    <header class="sticky top-0 z-40 border-b border-white/10 bg-slate-950/85 backdrop-blur">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between gap-4 px-6 py-4 lg:px-8">
+        <div class="flex items-center gap-5">
+          <a href="../index.html" class="text-xl font-extrabold tracking-tight text-white">
+            Thalmor<span class="text-brand-400">Coding</span>
+          </a>
+          <span class="hidden text-slate-600 sm:inline">/</span>
+          <a
+            href="../Utilidades.html"
+            class="text-sm font-medium text-slate-300 transition hover:text-brand-400"
+          >
+            ← Todas las utilidades
+          </a>
+        </div>
+        <div
+          id="engine-badge"
+          class="inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-slate-300"
+        >
+          <span id="engine-dot" class="h-2 w-2 rounded-full bg-amber-400 animate-pulse"></span>
+          <span id="engine-text">Verificando motor local…</span>
+        </div>
+      </nav>
+    </header>
+
+    <main class="mx-auto max-w-5xl px-6 py-10 lg:px-8 lg:py-14">
+      <div class="mb-8">
+        <p class="mb-2 text-xs font-semibold uppercase tracking-wider text-brand-400">
+          Utilidad Privada · Descargador Multimedia Multiplataforma
+        </p>
+        <h1 class="text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          Descargador de Video (MP4) y Audio (MP3)
+        </h1>
+        <p class="mt-2 max-w-3xl text-base text-slate-300">
+          Pegá uno o varios links de <strong class="font-semibold text-white">YouTube, Instagram, TikTok, Facebook o X</strong>,
+          elegí si querés bajar el <strong class="font-semibold text-brand-400">Audio en MP3</strong> (hasta 320 kbps) o el
+          <strong class="font-semibold text-emerald-400">Video en MP4</strong> (hasta 1080p / 4K) y guardalos directo en tu carpeta de Descargas.
+        </p>
+
+        <!-- Píldoras de plataformas soportadas -->
+        <div class="mt-4 flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400 mr-1">Soporta:</span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-rose-500/30 bg-rose-500/10 px-3 py-1 text-xs font-semibold text-rose-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-rose-400"></span> YouTube
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-pink-500/30 bg-pink-500/10 px-3 py-1 text-xs font-semibold text-pink-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-pink-400"></span> Instagram
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-cyan-400/30 bg-cyan-400/10 px-3 py-1 text-xs font-semibold text-cyan-200">
+            <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span> TikTok
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-blue-500/30 bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span> Facebook
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-purple-500/30 bg-purple-500/10 px-3 py-1 text-xs font-semibold text-purple-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-purple-400"></span> Shorts / Reels
+          </span>
+          <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-500/30 bg-slate-800/80 px-3 py-1 text-xs font-semibold text-slate-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-slate-400"></span> X / Twitter
+          </span>
+        </div>
+      </div>
+
+      <!-- Aviso si el motor local está apagado -->
+      <div
+        id="offline-banner"
+        class="mb-6 hidden rounded-2xl border border-amber-400/40 bg-amber-500/10 p-5 text-sm text-amber-100"
+      >
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p class="font-bold text-amber-300">El motor local (127.0.0.1:8788) no está corriendo en este momento</p>
+            <p class="mt-1 text-slate-300">
+              Ejecutá con doble clic <code class="rounded bg-slate-900 px-2 py-0.5 text-amber-200">I:\PaginaWeb\utilidades\Iniciar-YouTube-MP3.bat</code> para activar la descarga directa con yt-dlp + FFmpeg, o tocá «Reintentar conexión».
+            </p>
+          </div>
+          <button
+            type="button"
+            id="retry-engine-btn"
+            class="shrink-0 rounded-xl bg-amber-500 px-4 py-2.5 text-xs font-bold text-slate-950 transition hover:bg-amber-400"
+          >
+            Reintentar conexión
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Principal -->
+      <section class="rounded-2xl border border-white/10 bg-slate-900/80 p-6 shadow-glow sm:p-8">
+        <div class="grid gap-6">
+          <!-- Selector de Modo: Audio (MP3) vs Video (MP4) -->
+          <div>
+            <label class="mb-2 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+              Formato de descarga
+            </label>
+            <div class="grid grid-cols-2 gap-3 sm:max-w-md" role="group" aria-label="Formato de descarga">
+              <button
+                type="button"
+                id="mode-mp3-btn"
+                data-mode="mp3"
+                aria-pressed="true"
+                class="flex items-center justify-center gap-2.5 rounded-xl border border-brand-400 bg-brand-500/20 px-4 py-3 text-sm font-bold text-white shadow-sm transition"
+              >
+                <span>🎵</span>
+                <span>Audio (MP3)</span>
+              </button>
+              <button
+                type="button"
+                id="mode-mp4-btn"
+                data-mode="mp4"
+                aria-pressed="false"
+                class="flex items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-slate-950/70 px-4 py-3 text-sm font-bold text-slate-300 transition hover:border-white/30 hover:text-white"
+              >
+                <span>🎬</span>
+                <span>Video (MP4)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Entrada de URLs -->
+          <div>
+            <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+              <label for="yt-urls" class="text-sm font-semibold text-slate-200">
+                Link de YouTube, Instagram, TikTok o Facebook (uno o varios, uno por línea)
+              </label>
+              <button
+                type="button"
+                id="paste-btn"
+                class="text-xs font-semibold text-brand-400 transition hover:text-brand-300"
+              >
+                Pegar del portapapeles
+              </button>
+            </div>
+            <textarea
+              id="yt-urls"
+              rows="3"
+              placeholder="https://www.youtube.com/watch?v=...&#10;https://www.instagram.com/reel/...&#10;https://www.tiktok.com/@usuario/video/...&#10;https://www.facebook.com/reel/..."
+              class="w-full rounded-xl border border-white/15 bg-slate-950 px-4 py-3 text-base text-white placeholder:text-slate-500 focus:border-brand-400 focus:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- Vista previa rápida del primer link detectado -->
+          <div
+            id="preview-card"
+            class="hidden items-center gap-4 rounded-xl border border-white/10 bg-slate-950/80 p-4 sm:flex"
+          >
+            <img
+              id="preview-thumb"
+              src=""
+              alt="Miniatura"
+              referrerpolicy="no-referrer"
+              class="h-20 w-36 rounded-lg object-cover bg-slate-900 shrink-0 border border-white/10"
+            />
+            <div class="min-w-0 flex-1 mt-3 sm:mt-0">
+              <div class="mb-1 flex flex-wrap items-center gap-2">
+                <span
+                  id="preview-platform-badge"
+                  class="inline-flex items-center rounded-full border border-brand-400/40 bg-brand-500/15 px-2.5 py-0.5 text-[11px] font-bold text-brand-300"
+                >
+                  YouTube
+                </span>
+                <span id="preview-queue-badge" class="hidden text-xs font-medium text-slate-400"></span>
+              </div>
+              <p id="preview-title" class="truncate text-base font-bold text-white">Cargando información…</p>
+              <p id="preview-meta" class="mt-0.5 text-xs text-slate-400"></p>
+            </div>
+          </div>
+
+          <!-- Opciones de calidad y recorte -->
+          <div class="grid gap-4 sm:grid-cols-4">
+            <div>
+              <label
+                id="quality-label"
+                for="quality"
+                class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400"
+              >
+                Calidad Audio (MP3)
+              </label>
+              <select
+                id="quality"
+                class="w-full rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-sm font-semibold text-white focus:border-brand-400 focus:outline-none"
+              >
+                <option value="320" selected>320 kbps (Alta)</option>
+                <option value="192">192 kbps (Estándar)</option>
+                <option value="128">128 kbps (Liviano)</option>
+              </select>
+            </div>
+
+            <div>
+              <label for="start-time" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Inicio opcional (mm:ss)
+              </label>
+              <input
+                id="start-time"
+                type="text"
+                placeholder="Ej. 00:15"
+                class="w-full rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-brand-400 focus:outline-none"
+              />
+            </div>
+
+            <div>
+              <label for="end-time" class="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
+                Fin opcional (mm:ss)
+              </label>
+              <input
+                id="end-time"
+                type="text"
+                placeholder="Ej. 03:40"
+                class="w-full rounded-xl border border-white/15 bg-slate-950 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-600 focus:border-brand-400 focus:outline-none"
+              />
+            </div>
+
+            <div class="flex flex-col justify-end">
+              <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-white/10 bg-slate-950/60 px-3.5 py-2.5 text-xs font-medium text-slate-200">
+                <input
+                  id="save-downloads"
+                  type="checkbox"
+                  checked
+                  class="h-4 w-4 rounded border-white/20 bg-slate-900 text-brand-500 focus:ring-brand-400"
+                />
+                <span>Guardar copia en <code class="text-brand-400">Descargas</code></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <button
+              type="button"
+              id="convert-btn"
+              class="inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-brand-500/20 transition hover:bg-brand-400 disabled:opacity-50 sm:flex-none"
+            >
+              Descargar Audio MP3
+            </button>
+            <button
+              type="button"
+              id="clear-btn"
+              class="rounded-xl border border-white/15 px-4 py-3.5 text-sm font-semibold text-slate-300 transition hover:border-white/30 hover:text-white"
+            >
+              Limpiar
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cola activa de descargas -->
+      <section id="jobs-section" class="mt-8 hidden">
+        <h2 class="mb-4 text-lg font-bold text-white">Descargas y conversiones en curso</h2>
+        <div id="jobs-list" class="grid gap-3"></div>
+      </section>
+
+      <!-- Historial de conversiones -->
+      <section class="mt-10">
+        <div class="mb-4 flex items-center justify-between">
+          <h2 class="text-lg font-bold text-white">Historial reciente en este equipo</h2>
+          <button
+            type="button"
+            id="clear-history-btn"
+            class="text-xs font-semibold text-slate-400 transition hover:text-rose-400"
+          >
+            Borrar historial
+          </button>
+        </div>
+        <div id="history-list" class="grid gap-3"></div>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var API_BASE =
+          window.location.protocol.indexOf("http") === 0 && window.location.port === "8788"
+            ? window.location.origin
+            : "http://127.0.0.1:8788";
+
+        var urlsInput = document.getElementById("yt-urls");
+        var pasteBtn = document.getElementById("paste-btn");
+        var modeMp3Btn = document.getElementById("mode-mp3-btn");
+        var modeMp4Btn = document.getElementById("mode-mp4-btn");
+        var qualityLabel = document.getElementById("quality-label");
+        var qualitySelect = document.getElementById("quality");
+        var startInput = document.getElementById("start-time");
+        var endInput = document.getElementById("end-time");
+        var saveDownloadsCheck = document.getElementById("save-downloads");
+        var convertBtn = document.getElementById("convert-btn");
+        var clearBtn = document.getElementById("clear-btn");
+        var engineDot = document.getElementById("engine-dot");
+        var engineText = document.getElementById("engine-text");
+        var offlineBanner = document.getElementById("offline-banner");
+        var retryEngineBtn = document.getElementById("retry-engine-btn");
+        var previewCard = document.getElementById("preview-card");
+        var previewThumb = document.getElementById("preview-thumb");
+        var previewPlatformBadge = document.getElementById("preview-platform-badge");
+        var previewQueueBadge = document.getElementById("preview-queue-badge");
+        var previewTitle = document.getElementById("preview-title");
+        var previewMeta = document.getElementById("preview-meta");
+        var jobsSection = document.getElementById("jobs-section");
+        var jobsList = document.getElementById("jobs-list");
+        var historyList = document.getElementById("history-list");
+        var clearHistoryBtn = document.getElementById("clear-history-btn");
+
+        var currentMode = "mp3";
+        var engineOnline = false;
+        var lastPreviewUrl = "";
+        var previewTimer = null;
+
+        var FALLBACK_THUMB =
+          "data:image/svg+xml;utf8," +
+          encodeURIComponent(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">' +
+              '<rect width="320" height="180" fill="#0f172a"/>' +
+              '<circle cx="160" cy="90" r="34" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>' +
+              '<polygon points="152,74 152,106 178,90" fill="#38bdf8"/>' +
+              "</svg>"
+          );
+
+        previewThumb.addEventListener("error", function () {
+          if (previewThumb.src !== FALLBACK_THUMB) {
+            previewThumb.src = FALLBACK_THUMB;
+          }
+        });
+
+        var MODE_OPTIONS = {
+          mp3: [
+            { value: "320", text: "320 kbps (Alta)" },
+            { value: "192", text: "192 kbps (Estándar)" },
+            { value: "128", text: "128 kbps (Liviano)" },
+          ],
+          mp4: [
+            { value: "best", text: "Mejor disponible (1080p / 4K)" },
+            { value: "1080", text: "1080p Full HD" },
+            { value: "720", text: "720p HD" },
+            { value: "480", text: "480p Liviano" },
+          ],
+        };
+
+        function setMode(mode) {
+          currentMode = mode === "mp4" ? "mp4" : "mp3";
+          var isMp4 = currentMode === "mp4";
+
+          modeMp3Btn.setAttribute("aria-pressed", !isMp4 ? "true" : "false");
+          modeMp4Btn.setAttribute("aria-pressed", isMp4 ? "true" : "false");
+
+          modeMp3Btn.className = !isMp4
+            ? "flex items-center justify-center gap-2.5 rounded-xl border border-brand-400 bg-brand-500/20 px-4 py-3 text-sm font-bold text-white shadow-sm transition"
+            : "flex items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-slate-950/70 px-4 py-3 text-sm font-bold text-slate-300 transition hover:border-white/30 hover:text-white";
+
+          modeMp4Btn.className = isMp4
+            ? "flex items-center justify-center gap-2.5 rounded-xl border border-emerald-400 bg-emerald-500/20 px-4 py-3 text-sm font-bold text-white shadow-sm transition"
+            : "flex items-center justify-center gap-2.5 rounded-xl border border-white/15 bg-slate-950/70 px-4 py-3 text-sm font-bold text-slate-300 transition hover:border-white/30 hover:text-white";
+
+          qualityLabel.textContent = isMp4 ? "Resolución Video (MP4)" : "Calidad Audio (MP3)";
+          qualitySelect.innerHTML = "";
+          MODE_OPTIONS[currentMode].forEach(function (opt) {
+            var el = document.createElement("option");
+            el.value = opt.value;
+            el.textContent = opt.text;
+            qualitySelect.appendChild(el);
+          });
+
+          convertBtn.textContent = isMp4 ? "Descargar Video MP4" : "Descargar Audio MP3";
+          convertBtn.className = isMp4
+            ? "inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-6 py-3.5 text-base font-bold text-slate-950 shadow-lg shadow-emerald-500/20 transition hover:bg-emerald-400 disabled:opacity-50 sm:flex-none"
+            : "inline-flex flex-1 items-center justify-center gap-2 rounded-xl bg-brand-500 px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-brand-500/20 transition hover:bg-brand-400 disabled:opacity-50 sm:flex-none";
+        }
+
+        modeMp3Btn.addEventListener("click", function () {
+          setMode("mp3");
+        });
+        modeMp4Btn.addEventListener("click", function () {
+          setMode("mp4");
+        });
+
+        function detectPlatform(url) {
+          var u = (url || "").toLowerCase();
+          if (u.indexOf("youtube.com") !== -1 || u.indexOf("youtu.be") !== -1) return "YouTube";
+          if (u.indexOf("instagram.com") !== -1 || u.indexOf("instagr.am") !== -1) return "Instagram";
+          if (u.indexOf("tiktok.com") !== -1) return "TikTok";
+          if (u.indexOf("facebook.com") !== -1 || u.indexOf("fb.watch") !== -1 || u.indexOf("fb.com") !== -1)
+            return "Facebook";
+          if (u.indexOf("x.com") !== -1 || u.indexOf("twitter.com") !== -1) return "X / Twitter";
+          return "Web";
+        }
+
+        function platformBadgeClasses(platform) {
+          if (platform === "YouTube")
+            return "border-rose-500/40 bg-rose-500/15 text-rose-300";
+          if (platform === "Instagram")
+            return "border-pink-500/40 bg-pink-500/15 text-pink-300";
+          if (platform === "TikTok")
+            return "border-cyan-400/40 bg-cyan-400/15 text-cyan-200";
+          if (platform === "Facebook")
+            return "border-blue-500/40 bg-blue-500/15 text-blue-300";
+          if (platform === "X / Twitter")
+            return "border-slate-400/40 bg-slate-800 text-slate-200";
+          return "border-brand-400/40 bg-brand-500/15 text-brand-300";
+        }
+
+        function extractYouTubeId(url) {
+          if (!url) return null;
+          var m =
+            url.match(
+              /(?:youtube\.com\/watch\?.*v=|youtu\.be\/|youtube\.com\/shorts\/|youtube\.com\/embed\/)([A-Za-z0-9_-]{11})/
+            ) || url.match(/^([A-Za-z0-9_-]{11})$/);
+          return m ? m[1] : null;
+        }
+
+        function isValidHttpUrl(url) {
+          return /^https?:\/\/.+/i.test((url || "").trim());
+        }
+
+        function formatBytes(bytes) {
+          if (!bytes || bytes <= 0) return "";
+          var mb = bytes / (1024 * 1024);
+          return mb.toFixed(2) + " MB";
+        }
+
+        function formatDuration(sec) {
+          if (!sec || sec <= 0) return "";
+          var m = Math.floor(sec / 60);
+          var s = Math.floor(sec % 60);
+          return m + ":" + (s < 10 ? "0" : "") + s;
+        }
+
+        async function checkEngine() {
+          try {
+            var res = await fetch(API_BASE + "/api/status", { mode: "cors" });
+            var data = await res.json();
+            if (data && data.ok) {
+              engineOnline = true;
+              engineDot.className = "h-2 w-2 rounded-full bg-emerald-400";
+              engineText.textContent = "Motor local activo · MP3 / MP4 Multiplataforma";
+              offlineBanner.classList.add("hidden");
+              return true;
+            }
+          } catch (e) {}
+          engineOnline = false;
+          engineDot.className = "h-2 w-2 rounded-full bg-amber-400";
+          engineText.textContent = "Motor local desconectado";
+          offlineBanner.classList.remove("hidden");
+          return false;
+        }
+
+        async function updatePreview() {
+          var lines = urlsInput.value
+            .split(/\r?\n/)
+            .map(function (s) {
+              return s.trim();
+            })
+            .filter(Boolean);
+
+          if (!lines.length) {
+            previewCard.classList.add("hidden");
+            lastPreviewUrl = "";
+            return;
+          }
+
+          var firstUrl = lines[0];
+          var ytId = extractYouTubeId(firstUrl);
+          if (!isValidHttpUrl(firstUrl) && ytId) {
+            firstUrl = "https://www.youtube.com/watch?v=" + ytId;
+          }
+          if (!isValidHttpUrl(firstUrl)) {
+            previewCard.classList.add("hidden");
+            lastPreviewUrl = "";
+            return;
+          }
+
+          var platform = detectPlatform(firstUrl);
+          previewPlatformBadge.textContent = platform;
+          previewPlatformBadge.className =
+            "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold " +
+            platformBadgeClasses(platform);
+
+          if (lines.length > 1) {
+            previewQueueBadge.textContent = "+" + (lines.length - 1) + " link(s) más en cola";
+            previewQueueBadge.classList.remove("hidden");
+          } else {
+            previewQueueBadge.classList.add("hidden");
+          }
+
+          if (firstUrl === lastPreviewUrl) return;
+          lastPreviewUrl = firstUrl;
+
+          previewThumb.src = ytId ? "https://i.ytimg.com/vi/" + ytId + "/hqdefault.jpg" : FALLBACK_THUMB;
+          previewTitle.textContent = "Obteniendo datos de " + platform + "…";
+          previewMeta.textContent = firstUrl;
+          previewCard.classList.remove("hidden");
+
+          if (ytId) {
+            try {
+              var oembedRes = await fetch(
+                "https://noembed.com/embed?url=https://www.youtube.com/watch?v=" + ytId
+              );
+              var oembed = await oembedRes.json();
+              if (oembed && oembed.title && firstUrl === lastPreviewUrl) {
+                previewTitle.textContent = oembed.title;
+                previewMeta.textContent =
+                  (oembed.author_name ? oembed.author_name + " · " : "") + "Listo para descargar";
+              }
+            } catch (e) {}
+          }
+
+          if (previewTimer) clearTimeout(previewTimer);
+          previewTimer = setTimeout(async function () {
+            if (!engineOnline) return;
+            try {
+              var infoRes = await fetch(API_BASE + "/api/info?url=" + encodeURIComponent(firstUrl));
+              var infoData = await infoRes.json();
+              if (infoData && infoData.ok && infoData.info && firstUrl === lastPreviewUrl) {
+                var info = infoData.info;
+                if (info.title) previewTitle.textContent = info.title;
+                if (info.thumbnail) previewThumb.src = info.thumbnail;
+                if (info.platform) {
+                  previewPlatformBadge.textContent = info.platform;
+                  previewPlatformBadge.className =
+                    "inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-bold " +
+                    platformBadgeClasses(info.platform);
+                }
+                var parts = [];
+                if (info.uploader) parts.push(info.uploader);
+                if (info.duration) parts.push("Duración: " + formatDuration(info.duration));
+                parts.push("Listo para descargar");
+                previewMeta.textContent = parts.join(" · ");
+              }
+            } catch (e) {}
+          }, 300);
+        }
+
+        function loadHistory() {
+          var items = [];
+          try {
+            items = JSON.parse(localStorage.getItem("tc_yt_mp3_history") || "[]");
+          } catch (e) {}
+          historyList.innerHTML = "";
+          if (!items.length) {
+            historyList.innerHTML =
+              '<p class="rounded-xl border border-dashed border-white/10 px-4 py-6 text-center text-sm text-slate-500">Todavía no descargaste ningún audio o video en este navegador.</p>';
+            return;
+          }
+          items.forEach(function (item) {
+            var platform = item.platform || detectPlatform(item.url || "");
+            var mode = (item.mode || "mp3").toUpperCase();
+            var modeClass =
+              mode === "MP4"
+                ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
+                : "border-brand-400/40 bg-brand-500/15 text-brand-300";
+            var qualityText = item.quality_label || (item.quality ? item.quality + " kbps" : mode);
+
+            var row = document.createElement("div");
+            row.className =
+              "flex flex-col gap-3 rounded-xl border border-white/10 bg-slate-900/70 p-4 sm:flex-row sm:items-center sm:justify-between";
+            row.innerHTML =
+              '<div class="flex items-center gap-3.5 min-w-0">' +
+              '<img src="' +
+              (item.thumbnail || FALLBACK_THUMB) +
+              '" alt="" referrerpolicy="no-referrer" onerror="this.src=\'' +
+              FALLBACK_THUMB +
+              '\'" class="h-12 w-20 rounded-lg object-cover bg-slate-800 shrink-0 border border-white/10" />' +
+              '<div class="min-w-0">' +
+              '<div class="mb-1 flex flex-wrap items-center gap-1.5">' +
+              '<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ' +
+              platformBadgeClasses(platform) +
+              '">' +
+              platform +
+              "</span>" +
+              '<span class="inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ' +
+              modeClass +
+              '">' +
+              qualityText +
+              "</span>" +
+              "</div>" +
+              '<p class="truncate text-sm font-bold text-white">' +
+              (item.title || item.filename) +
+              "</p>" +
+              '<p class="mt-0.5 text-xs text-slate-400">' +
+              (item.size ? item.size : "") +
+              (item.saved_to ? (item.size ? " · " : "") + "Guardado en " + item.saved_to : "") +
+              "</p>" +
+              "</div>" +
+              "</div>" +
+              '<div class="flex items-center gap-2 shrink-0">' +
+              '<a href="' +
+              (item.url || "#") +
+              '" target="_blank" rel="noopener" class="rounded-lg border border-white/15 px-3 py-1.5 text-xs font-semibold text-slate-300 hover:text-white">Ver en ' +
+              platform +
+              "</a>" +
+              "</div>";
+            historyList.appendChild(row);
+          });
+        }
+
+        function saveToHistory(entry) {
+          var items = [];
+          try {
+            items = JSON.parse(localStorage.getItem("tc_yt_mp3_history") || "[]");
+          } catch (e) {}
+          items.unshift(entry);
+          items = items.slice(0, 30);
+          try {
+            localStorage.setItem("tc_yt_mp3_history", JSON.stringify(items));
+          } catch (e) {}
+          loadHistory();
+        }
+
+        async function startJobForUrl(rawUrl, mode, quality, startT, endT, saveDl) {
+          var ytId = extractYouTubeId(rawUrl);
+          var url = !isValidHttpUrl(rawUrl) && ytId ? "https://www.youtube.com/watch?v=" + ytId : rawUrl;
+          var platform = detectPlatform(url);
+          var isMp4 = mode === "mp4";
+
+          jobsSection.classList.remove("hidden");
+          var card = document.createElement("div");
+          card.className = "rounded-xl border border-white/10 bg-slate-900 p-4";
+          card.innerHTML =
+            '<div class="flex items-center justify-between gap-3">' +
+            '<div class="flex items-center gap-2 min-w-0">' +
+            '<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ' +
+            platformBadgeClasses(platform) +
+            '">' +
+            platform +
+            "</span>" +
+            '<span class="inline-flex shrink-0 items-center rounded-full border px-2 py-0.5 text-[10px] font-bold ' +
+            (isMp4
+              ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-300"
+              : "border-brand-400/40 bg-brand-500/15 text-brand-300") +
+            '">' +
+            mode.toUpperCase() +
+            "</span>" +
+            '<p class="truncate text-sm font-bold text-white job-title">' +
+            url +
+            "</p>" +
+            "</div>" +
+            '<span class="shrink-0 text-xs font-semibold text-brand-400 job-status">Iniciando…</span>' +
+            "</div>" +
+            '<div class="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-slate-800">' +
+            '<div class="h-full bg-brand-500 transition-all duration-300 job-bar" style="width: 5%"></div>' +
+            "</div>" +
+            '<div class="mt-2 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-400 job-footer"></div>';
+          jobsList.prepend(card);
+
+          var titleEl = card.querySelector(".job-title");
+          var statusEl = card.querySelector(".job-status");
+          var barEl = card.querySelector(".job-bar");
+          var footerEl = card.querySelector(".job-footer");
+
+          try {
+            var q =
+              "?url=" +
+              encodeURIComponent(url) +
+              "&mode=" +
+              encodeURIComponent(mode) +
+              "&quality=" +
+              encodeURIComponent(quality) +
+              "&start=" +
+              encodeURIComponent(startT) +
+              "&end=" +
+              encodeURIComponent(endT) +
+              "&save=" +
+              (saveDl ? "1" : "0");
+            var res = await fetch(API_BASE + "/api/convert" + q);
+            var data = await res.json();
+            if (!data || !data.ok) {
+              throw new Error((data && data.error) || "No se pudo iniciar la descarga");
+            }
+            var jobId = data.job_id;
+
+            while (true) {
+              await new Promise(function (r) {
+                setTimeout(r, 900);
+              });
+              var pollRes = await fetch(API_BASE + "/api/job?job_id=" + encodeURIComponent(jobId));
+              var pollData = await pollRes.json();
+              if (!pollData || !pollData.ok) {
+                throw new Error("Se perdió el seguimiento de la descarga");
+              }
+              var job = pollData.job;
+              if (job.title) titleEl.textContent = job.title;
+              statusEl.textContent = job.message || job.status;
+              barEl.style.width = (job.progress || 10) + "%";
+
+              if (job.status === "done") {
+                barEl.className = "h-full bg-emerald-500 transition-all duration-300 job-bar";
+                statusEl.className = "shrink-0 text-xs font-bold text-emerald-400 job-status";
+                var dlLink = API_BASE + "/api/download?job_id=" + encodeURIComponent(jobId);
+                var btnLabel = job.mode === "mp4" ? "Descargar MP4" : "Descargar MP3";
+                footerEl.innerHTML =
+                  "<span>" +
+                  (job.quality_label ? job.quality_label + " · " : "") +
+                  formatBytes(job.size_bytes) +
+                  (job.saved_to ? " · Guardado automáticamente en Descargas (" + job.saved_to + ")" : "") +
+                  "</span>" +
+                  '<a href="' +
+                  dlLink +
+                  '" class="inline-flex items-center rounded-lg bg-emerald-500 px-3 py-1.5 text-xs font-bold text-slate-950 hover:bg-emerald-400">' +
+                  btnLabel +
+                  "</a>";
+
+                if (!saveDl) {
+                  var a = document.createElement("a");
+                  a.href = dlLink;
+                  a.download = job.filename || (job.mode === "mp4" ? "video.mp4" : "audio.mp3");
+                  document.body.appendChild(a);
+                  a.click();
+                  a.remove();
+                }
+
+                saveToHistory({
+                  title: job.title,
+                  filename: job.filename,
+                  mode: job.mode || mode,
+                  platform: job.platform || platform,
+                  quality: quality,
+                  quality_label: job.quality_label,
+                  size: formatBytes(job.size_bytes),
+                  saved_to: job.saved_to,
+                  thumbnail: job.thumbnail,
+                  url: url,
+                  date: new Date().toISOString(),
+                });
+                break;
+              } else if (job.status === "error") {
+                barEl.className = "h-full bg-rose-500 transition-all duration-300 job-bar";
+                statusEl.className = "shrink-0 text-xs font-bold text-rose-400 job-status";
+                statusEl.textContent = "Error: " + (job.message || "Falló la descarga");
+                break;
+              }
+            }
+          } catch (err) {
+            barEl.className = "h-full bg-rose-500 transition-all duration-300 job-bar";
+            statusEl.className = "shrink-0 text-xs font-bold text-rose-400 job-status";
+            statusEl.textContent = "Error: " + err.message;
+          }
+        }
+
+        convertBtn.addEventListener("click", async function () {
+          var lines = urlsInput.value
+            .split(/\r?\n/)
+            .map(function (s) {
+              return s.trim();
+            })
+            .filter(Boolean);
+          if (!lines.length) {
+            urlsInput.focus();
+            return;
+          }
+          var ok = await checkEngine();
+          if (!ok) {
+            offlineBanner.scrollIntoView({ behavior: "smooth" });
+            return;
+          }
+          convertBtn.disabled = true;
+          var mode = currentMode;
+          var quality = qualitySelect.value;
+          var startT = startInput.value.trim();
+          var endT = endInput.value.trim();
+          var saveDl = saveDownloadsCheck.checked;
+
+          for (var i = 0; i < lines.length; i++) {
+            await startJobForUrl(lines[i], mode, quality, startT, endT, saveDl);
+          }
+          convertBtn.disabled = false;
+        });
+
+        pasteBtn.addEventListener("click", async function () {
+          try {
+            var text = await navigator.clipboard.readText();
+            if (text) {
+              urlsInput.value = urlsInput.value
+                ? urlsInput.value.trim() + "\n" + text.trim()
+                : text.trim();
+              updatePreview();
+            }
+          } catch (e) {}
+        });
+
+        clearBtn.addEventListener("click", function () {
+          urlsInput.value = "";
+          startInput.value = "";
+          endInput.value = "";
+          updatePreview();
+        });
+
+        clearHistoryBtn.addEventListener("click", function () {
+          localStorage.removeItem("tc_yt_mp3_history");
+          loadHistory();
+        });
+
+        retryEngineBtn.addEventListener("click", checkEngine);
+        urlsInput.addEventListener("input", updatePreview);
+
+        checkEngine().then(function () {
+          if (urlsInput.value.trim()) updatePreview();
+        });
+        loadHistory();
+      })();
+    </script>
+  </body>
+</html>
